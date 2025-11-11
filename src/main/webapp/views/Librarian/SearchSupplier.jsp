@@ -44,6 +44,8 @@
         }
 
         .search-container {
+	        display: flex;
+	        justify-content: space-between;
             background: var(--card-color);
             padding: 25px;
             border-radius: 12px;
@@ -161,17 +163,26 @@
         <h1>🏢 Tìm Kiếm Nhà Cung Cấp</h1>
     </div>
 
-    <!-- Form tìm kiếm -->
+   
     <div class="search-container">
-        <form action="${pageContext.request.contextPath}/search-supplier" method="get" class="search-form">
-            <input type="text" name="keyword" class="search-input"
-                   placeholder="Nhập tên nhà cung cấp..."
-                   value="${param.keyword}">
-            <button type="submit" class="search-btn">Tìm kiếm</button>
-        </form>
-    </div>
+	    <form action="${pageContext.request.contextPath}/search-supplier" method="get" class="search-form">
+	        <input type="text" name="keyword" class="search-input"
+	               placeholder="Nhập tên nhà cung cấp..."
+	               value="${param.keyword}">
+	        <button type="submit" class="search-btn">Tìm kiếm</button>
+	    </form>
+	    
+	    
+	    <div>
+	        <a href="${pageContext.request.contextPath}/add-supplier" 
+	           class="action-btn" 
+	           style="background: #2ecc71; text-decoration: none; padding: 10px 20px;">
+	            ➕ Thêm nhà cung cấp mới
+	        </a>
+	    </div>
+	</div>
 
-    <!-- Có kết quả -->
+    
     <c:if test="${not empty suppliers}">
         <div class="results-section">
             <div class="results-header">
@@ -213,7 +224,7 @@
         </div>
     </c:if>
 
-    <!-- Không có kết quả -->
+    
     <c:if test="${empty suppliers && not empty param.keyword}">
         <div class="results-section">
             <div class="no-results">

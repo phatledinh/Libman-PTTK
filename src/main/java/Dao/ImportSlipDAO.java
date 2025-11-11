@@ -17,29 +17,26 @@ import Model.Supplier;
 import Model.User;
 
 public class ImportSlipDAO {
+	private Connection connection;
 
-	/*
-	 * ===================================================== PUBLIC 1: CREATE IMPORT
-	 * SLIP =====================================================
-	 */
+	public ImportSlipDAO(Connection connection) {
+		this.connection = connection;
+	}
+
 	public int createImportSlip(ImportSlip slip) {
-		Connection con = null;
 
 		try {
-			con = DAO.getConnection();
-			con.setAutoCommit(false);
 
-			/*
-			 * ------------------------ INSERT IMPORT SLIP ------------------------
-			 */
+			connection.setAutoCommit(false);
+
 			String sqlSlip = """
-					    INSERT INTO importslip (supplier_id, librarian_id, importDate, note)
-					    VALUES (?, ?, ?, ?)
+					INSERT INTO importslip (supplier_id, librarian_id, importDate, note)
+					VALUES (?, ?, ?, ?)
 					""";
 
 			int slipId = -1;
 
-			try (PreparedStatement ps = con.prepareStatement(sqlSlip, Statement.RETURN_GENERATED_KEYS)) {
+			try (PreparedStatement ps = connection.prepareStatement(sqlSlip, Statement.RETURN_GENERATED_KEYS)) {
 				ps.setInt(1, slip.getSupplier().getId());
 				ps.setInt(2, slip.getLibrarian().getId());
 				ps.setTimestamp(3, new Timestamp(slip.getImportDate().getTime()));
@@ -54,24 +51,22 @@ public class ImportSlipDAO {
 			}
 
 			if (slipId == -1) {
-				con.rollback();
+				connection.rollback();
 				return -1;
 			}
 
-			/*
-			 * ------------------------ INSERT DETAILS + UPDATE STOCK
-			 * ------------------------
-			 */
-			DocumentDAO docDao = new DocumentDAO();
-
 			String sqlDetail = """
-					    INSERT INTO importdetail (importSlip_id, document_id, quantity, price, note)
-					    VALUES (?, ?, ?, ?, ?)
+					INSERT INTO importdetail (importSlip_id, document_id, quantity, price, note)
+					VALUES (?, ?, ?, ?, ?)
+					""";
+
+			String sqlUpdateStock = """
+					UPDATE document SET stock = stock + ? WHERE id = ?
 					""";
 
 			for (ImportDetail d : slip.getImportDetails()) {
 
-				try (PreparedStatement ps = con.prepareStatement(sqlDetail)) {
+				try (PreparedStatement ps = connection.prepareStatement(sqlDetail)) {
 					ps.setInt(1, slipId);
 					ps.setInt(2, d.getDocument().getId());
 					ps.setInt(3, d.getQuantity());
@@ -79,24 +74,29 @@ public class ImportSlipDAO {
 					ps.setString(5, d.getNote());
 
 					if (ps.executeUpdate() == 0) {
-						con.rollback();
+						connection.rollback();
 						return -1;
 					}
 				}
 
-				if (!docDao.updateStock(d.getDocument().getId(), d.getQuantity(), con)) {
-					con.rollback();
-					return -1;
+				try (PreparedStatement ps = connection.prepareStatement(sqlUpdateStock)) {
+					ps.setInt(1, d.getQuantity());
+					ps.setInt(2, d.getDocument().getId());
+
+					if (ps.executeUpdate() == 0) {
+						connection.rollback();
+						return -1;
+					}
 				}
 			}
 
-			con.commit();
+			connection.commit();
 			return slipId;
 
 		} catch (Exception e) {
 			try {
-				if (con != null) {
-					con.rollback();
+				if (connection != null) {
+					connection.rollback();
 				}
 			} catch (SQLException ex) {
 			}
@@ -105,19 +105,14 @@ public class ImportSlipDAO {
 
 		} finally {
 			try {
-				if (con != null) {
-					con.setAutoCommit(true);
+				if (connection != null) {
+					connection.setAutoCommit(true);
 				}
-				con.close();
 			} catch (SQLException e) {
 			}
 		}
 	}
 
-	/*
-	 * ===================================================== PUBLIC 2: GET IMPORT
-	 * SLIP BY ID =====================================================
-	 */
 	public ImportSlip getImportSlipById(int id) {
 
 		ImportSlip slip = null;
@@ -132,7 +127,7 @@ public class ImportSlipDAO {
 				    WHERE isl.id = ?
 				""";
 
-		try (Connection con = DAO.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+		try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
 			ps.setInt(1, id);
 			ResultSet rs = ps.executeQuery();
@@ -161,9 +156,6 @@ public class ImportSlipDAO {
 				return null;
 			}
 
-			/*
-			 * ------------------------ LOAD IMPORT DETAILS ------------------------
-			 */
 			List<ImportDetail> list = new ArrayList<>();
 
 			String sqlDetail = """
@@ -173,7 +165,7 @@ public class ImportSlipDAO {
 					    WHERE id.importSlip_id = ?
 					""";
 
-			try (PreparedStatement ps2 = con.prepareStatement(sqlDetail)) {
+			try (PreparedStatement ps2 = connection.prepareStatement(sqlDetail)) {
 				ps2.setInt(1, id);
 				ResultSet rs2 = ps2.executeQuery();
 

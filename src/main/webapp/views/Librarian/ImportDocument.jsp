@@ -344,19 +344,22 @@
 </head>
 <body>
     <div class="header">
-        <div class="welcome-section">
-            <h1>Nhập tài liệu</h1>
-            <c:if test="${not empty selectedSupplier}">
-                <p>Nhà cung cấp: <strong>${selectedSupplier.name}</strong> | Mã NCC: ${selectedSupplier.id}</p>
-            </c:if>
-        </div>
-        <div class="action-buttons">
-            
-            <button class="btn btn-success" onclick="submitImport()">
-                ✅ Hoàn tất nhập
-            </button>
-        </div>
+    <div class="welcome-section">
+        <h1>Nhập tài liệu</h1>
+        <c:if test="${not empty selectedSupplier}">
+            <p>Nhà cung cấp: <strong>${selectedSupplier.name}</strong> | Mã NCC: ${selectedSupplier.id}</p>
+        </c:if>
     </div>
+    <div class="action-buttons">
+        <a href="${pageContext.request.contextPath}/add-document" class="btn" 
+           style="background: #2ecc71; margin-right: 10px;">
+            📚 Thêm tài liệu mới
+        </a>
+        <button class="btn btn-success" onclick="submitImport()">
+            ✅ Hoàn tất nhập
+        </button>
+    </div>
+</div>
 
     <div class="import-container">
         <!-- Search Section -->
@@ -510,12 +513,12 @@
     </div>
 
     <script>
-        // Biến lưu trữ thông tin phiếu nhập hiện tại
+      
         let currentImport = {
             details: []
         };
 
-        // Nếu có nhà cung cấp được chọn
+        
         <c:if test="${not empty selectedSupplier}">
         currentImport.supplier = { 
             id: ${selectedSupplier.id}, 
@@ -525,11 +528,7 @@
 
         const contextPath = '${pageContext.request.contextPath}';
 
-        // =============================
-        // SESSION STORAGE FUNCTIONS
-        // =============================
         
-        // Lưu dữ liệu phiếu nhập vào sessionStorage
         function saveImportToStorage() {
             try {
                 sessionStorage.setItem('currentImport', JSON.stringify(currentImport));
@@ -539,14 +538,14 @@
             }
         }
 
-        // Khôi phục dữ liệu phiếu nhập từ sessionStorage
+      
         function loadImportFromStorage() {
             try {
                 const saved = sessionStorage.getItem('currentImport');
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     
-                    // Kiểm tra xem có cùng nhà cung cấp không
+                    
                     if (currentImport.supplier && parsed.supplier) {
                         if (currentImport.supplier.id === parsed.supplier.id) {
                             currentImport = parsed;
@@ -577,7 +576,7 @@
             
             document.getElementById('documentId').value = doc.id;
             
-            // Hiển thị thông tin tài liệu
+           
             let docInfoHTML = '<strong>' + escapeHtml(doc.title) + '</strong><br><small>';
             if (doc.author) docInfoHTML += 'Tác giả: ' + escapeHtml(doc.author) + ' | ';
             if (doc.category) docInfoHTML += 'Thể loại: ' + escapeHtml(doc.category);
@@ -587,12 +586,12 @@
             
             document.getElementById('documentInfo').innerHTML = docInfoHTML;
 
-            // Reset form
+           
             document.getElementById('quantity').value = "1";
             document.getElementById('price').value = "";
             document.getElementById('note').value = "";
 
-            // Thiết lập sự kiện submit form
+           
             document.getElementById('importForm').onsubmit = function(e) {
                 e.preventDefault();
                 addNewItem();
@@ -605,7 +604,7 @@
             document.getElementById('importModal').style.display = 'none';
         }
 
-        // Đóng modal khi click bên ngoài
+       
         window.onclick = function(event) {
             const modal = document.getElementById('importModal');
             if (event.target === modal) {
@@ -613,11 +612,7 @@
             }
         }
 
-        // =============================
-        // IMPORT LIST MANAGEMENT
-        // =============================
-        
-        // Thêm tài liệu mới vào danh sách nhập
+       
         function addNewItem() {
             const detail = {
                 document: {
@@ -629,7 +624,7 @@
                 note: document.getElementById('note').value
             };
 
-            // Kiểm tra dữ liệu
+           
             if (detail.quantity <= 0) {
                 alert("Số lượng phải lớn hơn 0");
                 return;
@@ -639,14 +634,14 @@
                 return;
             }
 
-            // Kiểm tra trùng lặp
+           
             const isDuplicate = currentImport.details.some(item => 
                 item.document.id === detail.document.id
             );
             
             if (isDuplicate) {
                 if (confirm("Tài liệu này đã có trong danh sách. Bạn có muốn cập nhật số lượng và giá?")) {
-                    // Tìm và cập nhật item trùng
+                 
                     const index = currentImport.details.findIndex(item => 
                         item.document.id === detail.document.id
                     );
@@ -659,7 +654,7 @@
             }
 
             updateImportList();
-            saveImportToStorage(); // LƯU VÀO STORAGE
+            saveImportToStorage(); 
             closeModal();
             
             alert("✅ Đã thêm tài liệu vào danh sách nhập");
@@ -681,7 +676,7 @@
             document.getElementById('price').value = detail.price;
             document.getElementById('note').value = detail.note || '';
             
-            // Cập nhật sự kiện submit để sửa thay vì thêm mới
+           
             document.getElementById('importForm').onsubmit = function(e) {
                 e.preventDefault();
                 
@@ -694,7 +689,7 @@
 
                 currentImport.details[index] = newDetail;
                 updateImportList();
-                saveImportToStorage(); // LƯU VÀO STORAGE
+                saveImportToStorage(); 
                 closeModal();
                 
                 alert("✅ Đã cập nhật thông tin tài liệu");
@@ -705,11 +700,11 @@
             if (confirm("Bạn có chắc muốn xóa tài liệu này khỏi danh sách nhập?")) {
                 currentImport.details.splice(index, 1);
                 updateImportList();
-                saveImportToStorage(); // LƯU VÀO STORAGE
+                saveImportToStorage(); 
             }
         }
 
-        // Cập nhật danh sách nhập và tổng kết
+        
         function updateImportList() {
             const container = document.getElementById('importList');
             const totalItems = document.getElementById('totalItems');
@@ -724,16 +719,16 @@
             if (currentImport.details.length === 0) {
                 container.innerHTML = '<div class="empty-state"><div>📋</div><h3>Chưa có tài liệu nào</h3><p>Chọn tài liệu từ kết quả tìm kiếm để thêm vào danh sách</p></div>';
             } else {
-                // Tạo bảng danh sách nhập
+               
                 const table = document.createElement('table');
                 table.className = 'data-table';
                 
-                // Tạo header
+                
                 const thead = document.createElement('thead');
                 thead.innerHTML = '<tr><th>Tên tài liệu</th><th class="text-center">Số lượng</th><th class="text-right">Đơn giá</th><th class="text-right">Thành tiền</th><th class="text-center">Thao tác</th></tr>';
                 table.appendChild(thead);
                 
-                // Tạo body
+               
                 const tbody = document.createElement('tbody');
                 
                 currentImport.details.forEach((detail, index) => {
@@ -746,7 +741,7 @@
                     let noteHTML = '';
                     if (detail.note) noteHTML = '<div class="document-info">Ghi chú: ' + escapeHtml(detail.note) + '</div>';
                     
-                    // Tạo các ô dữ liệu
+                    
                     const titleCell = document.createElement('td');
                     titleCell.innerHTML = '<div class="document-title">' + escapeHtml(detail.document.title) + '</div>' + noteHTML;
                     
@@ -780,7 +775,7 @@
                     actionCell.appendChild(editButton);
                     actionCell.appendChild(deleteButton);
                     
-                    // Thêm các ô vào hàng
+                    
                     row.appendChild(titleCell);
                     row.appendChild(quantityCell);
                     row.appendChild(priceCell);
@@ -794,15 +789,12 @@
                 container.appendChild(table);
             }
 
-            // Cập nhật tổng kết
+            
             totalItems.textContent = currentImport.details.length;
             totalQuantity.textContent = totalQty;
             totalAmount.textContent = formatCurrency(totalAmt);
         }
 
-        // =============================
-        // SUBMIT & CANCEL FUNCTIONS
-        // =============================
         
         function submitImport() {
             if (currentImport.details.length === 0) {
@@ -818,7 +810,7 @@
 
             console.log("Submitting import:", currentImport);
 
-            // Gửi dữ liệu đến server
+           
             fetch(contextPath + '/import-document', {
                 method: 'POST',
                 headers: {
@@ -835,7 +827,7 @@
             .then(data => {
                 console.log("Submit response:", data);
                 if (data.success) {
-                    clearImportStorage(); // XÓA DỮ LIỆU SAU KHI THÀNH CÔNG
+                    clearImportStorage(); 
                     alert("✅ Tạo phiếu nhập thành công!");
                     window.location.href = contextPath + '/import-document?slipId=' + data.slipId;
                 } else {
@@ -856,29 +848,36 @@
             }).format(amount);
         }
 
-        // Utility function để escape HTML
+       
         function escapeHtml(text) {
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
         }
 
-        // =============================
-        // INITIALIZATION
-        // =============================
+       
         document.addEventListener('DOMContentLoaded', function() {
-            // Khôi phục dữ liệu từ sessionStorage khi trang load
+            
             loadImportFromStorage();
             
-            // Kiểm tra nếu có thông báo thành công từ server
+           
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.get('success') === 'true') {
                 alert('✅ Phiếu nhập đã được tạo thành công!');
             }
             
-            // Thêm cảnh báo về việc lưu tự động
+           
             console.log('🔄 Dữ liệu phiếu nhập được tự động lưu. Bạn có thể tìm kiếm mà không sợ mất dữ liệu.');
         });
+        function clearImportStorage() {
+            try {
+                sessionStorage.removeItem('currentImport');
+                console.log('✅ Đã xóa phiếu nhập khỏi sessionStorage');
+            } catch (error) {
+                console.error('❌ Lỗi khi xóa phiếu nhập khỏi sessionStorage:', error);
+            }
+        }
+
     </script>
 </body>
 </html>

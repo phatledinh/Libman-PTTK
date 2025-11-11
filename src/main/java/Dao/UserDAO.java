@@ -8,11 +8,17 @@ import java.sql.SQLException;
 import Model.User;
 
 public class UserDAO {
+	private Connection connection;
+
+	public UserDAO(Connection connection) {
+		this.connection = connection;
+	}
+
 	public User login(String username, String password) {
 		User user = null;
 		String sql = "SELECT * FROM user WHERE username = ? AND password = ?";
 
-		try (Connection connection = DAO.getConnection(); PreparedStatement ps = connection.prepareStatement(sql)) {
+		try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
 			ps.setString(1, username);
 			ps.setString(2, password);

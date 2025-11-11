@@ -4,25 +4,27 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
 import Model.Document;
 
 public class DocumentDAO {
+	private Connection connection;
+
+	public DocumentDAO(Connection connection) {
+		this.connection = connection;
+	}
 
 	public List<Document> searchDocuments(String keyword) {
 		List<Document> documents = new ArrayList<>();
 
-		String sql = "SELECT * FROM document WHERE title LIKE ? OR author LIKE ? OR category LIKE ?";
+		String sql = "SELECT * FROM document WHERE title LIKE ?";
 
-		System.out.println("Searching documents - Keyword: " + keyword);
-
-		try (Connection connection = DAO.getConnection(); PreparedStatement ps = connection.prepareStatement(sql)) {
+		try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
 			ps.setString(1, "%" + keyword + "%");
-			ps.setString(2, "%" + keyword + "%");
-			ps.setString(3, "%" + keyword + "%");
 
 			ResultSet rs = ps.executeQuery();
 
@@ -39,8 +41,6 @@ public class DocumentDAO {
 				documents.add(doc);
 			}
 
-			System.out.println("Found " + documents.size() + " documents");
-
 		} catch (SQLException e) {
 			e.printStackTrace();
 			System.err.println("SQL Error: " + e.getMessage());
@@ -52,7 +52,7 @@ public class DocumentDAO {
 		Document document = null;
 		String sql = "SELECT * FROM document WHERE id = ?";
 
-		try (Connection connection = DAO.getConnection(); PreparedStatement ps = connection.prepareStatement(sql)) {
+		try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
 			ps.setInt(1, id);
 			ResultSet rs = ps.executeQuery();
@@ -74,30 +74,32 @@ public class DocumentDAO {
 		return document;
 	}
 
-	public void updateStock(int documentId, int additionalStock) {
-		String sql = "UPDATE document SET stock = stock + ? WHERE id = ?";
+	public boolean addDocument(Document document) {
+		String sql = "INSERT INTO document (title, category, publisher, publishYear, author, stock, description) "
+				+ "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-		try (Connection connection = DAO.getConnection(); PreparedStatement ps = connection.prepareStatement(sql)) {
+		try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+			stmt.setString(1, document.getTitle());
+			stmt.setString(2, document.getCategory());
+			stmt.setString(3, document.getPublisher());
+			stmt.setDate(4, document.getPublishYear());
+			stmt.setString(5, document.getAuthor());
+			stmt.setInt(6, document.getStock());
+			stmt.setString(7, document.getDescription());
 
-			ps.setInt(1, additionalStock);
-			ps.setInt(2, documentId);
-			ps.executeUpdate();
+			int affectedRows = stmt.executeUpdate();
 
-			System.out.println("Updated stock for document " + documentId + " by +" + additionalStock);
+			if (affectedRows > 0) {
+				try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
+					if (generatedKeys.next()) {
+						document.setId(generatedKeys.getInt(1));
+					}
+				}
+				return true;
+			}
 		} catch (SQLException e) {
 			e.printStackTrace();
-			throw new RuntimeException("Lỗi khi cập nhật tồn kho", e);
 		}
-	}
-
-	public boolean updateStock(int documentId, int quantity, Connection connection) throws SQLException {
-		String sql = "UPDATE document SET stock = stock + ? WHERE id = ?";
-
-		try (PreparedStatement ps = connection.prepareStatement(sql)) {
-			ps.setInt(1, quantity);
-			ps.setInt(2, documentId);
-			int affectedRows = ps.executeUpdate();
-			return affectedRows > 0;
-		}
+		return false;
 	}
 }

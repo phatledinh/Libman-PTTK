@@ -1,9 +1,11 @@
 package Servlet;
 
 import java.io.IOException;
+import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.Date;
 
+import Dao.DAO;
 import Dao.SupplierDAO;
 import Model.ImportSlip;
 import Model.Supplier;
@@ -17,6 +19,14 @@ import jakarta.servlet.http.HttpSession;
 
 @WebServlet("/start-import")
 public class StartImportServlet extends HttpServlet {
+	private SupplierDAO supplierDAO;
+
+	@Override
+	public void init() throws ServletException {
+		Connection connection = DAO.getConnection();
+		supplierDAO = new SupplierDAO(connection);
+	}
+
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
@@ -30,7 +40,6 @@ public class StartImportServlet extends HttpServlet {
 		}
 
 		int supplierId = Integer.parseInt(request.getParameter("supplierId"));
-		SupplierDAO supplierDAO = new SupplierDAO();
 		Supplier supplier = supplierDAO.getSupplierById(supplierId);
 
 		if (supplier != null) {

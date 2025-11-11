@@ -80,7 +80,7 @@
     <div class="container">
         <div class="header">
             <h1>Trang chủ bạn đọc</h1>
-            <div class="user-info">Xin chào: <c:out value="${name}" default="Bạn đọc" /></div>
+            <div class="user-info">Xin chào: <c:out value="${sessionScope.user.name}" default="Nhân viên thư viện" /></div>
         </div>
         
         <section class="search-section">

@@ -1,7 +1,9 @@
 package Servlet;
 
 import java.io.IOException;
+import java.sql.Connection;
 
+import Dao.DAO;
 import Dao.UserDAO;
 import Model.User;
 import jakarta.servlet.ServletException;
@@ -13,13 +15,20 @@ import jakarta.servlet.http.HttpSession;
 
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
+	private UserDAO userDAO;
+
+	@Override
+	public void init() throws ServletException {
+		Connection connection = DAO.getConnection();
+		userDAO = new UserDAO(connection);
+	}
+
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 		String username = request.getParameter("username");
 		String password = request.getParameter("password");
 
-		UserDAO userDAO = new UserDAO();
 		User user = userDAO.login(username, password);
 
 		if (user != null) {

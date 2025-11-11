@@ -305,7 +305,7 @@
             <div class="invoice-subtitle">Hệ thống Quản lý Thư viện</div>
         </div>
 
-        <!-- Info Sections -->
+        
         <div class="invoice-info">
             <div class="info-section">
                 <h4>📦 Thông tin nhà cung cấp</h4>
@@ -354,7 +354,7 @@
             </div>
         </div>
 
-        <!-- Items Table -->
+       
         <table class="invoice-table">
             <thead>
                 <tr>
@@ -383,7 +383,7 @@
             </tbody>
         </table>
 
-        <!-- Total Section -->
+        
         <div class="total-section">
             <div class="total-row">
                 <span>Tổng số loại tài liệu:</span>
@@ -413,7 +413,7 @@
             </div>
         </div>
 
-        <!-- Action Buttons -->
+        
         <div class="action-buttons">
             <button class="btn btn-print" ">
                 In phiếu

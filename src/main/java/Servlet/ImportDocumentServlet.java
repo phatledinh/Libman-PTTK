@@ -2,13 +2,14 @@ package Servlet;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.sql.Connection;
 import java.util.Date;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-import Dao.DocumentDAO;
+import Dao.DAO;
 import Dao.ImportSlipDAO;
 import Model.Document;
 import Model.ImportDetail;
@@ -25,6 +26,13 @@ import jakarta.servlet.http.HttpSession;
 
 @WebServlet("/import-document")
 public class ImportDocumentServlet extends HttpServlet {
+	private ImportSlipDAO importSlipDAO;
+
+	@Override
+	public void init() throws ServletException {
+		Connection connection = DAO.getConnection();
+		importSlipDAO = new ImportSlipDAO(connection);
+	}
 
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -42,8 +50,6 @@ public class ImportDocumentServlet extends HttpServlet {
 				sb.append(line);
 			}
 			String jsonData = sb.toString();
-
-			System.out.println("Received JSON: " + jsonData);
 
 			JsonObject jsonObject = JsonParser.parseString(jsonData).getAsJsonObject();
 
@@ -101,9 +107,6 @@ public class ImportDocumentServlet extends HttpServlet {
 				return;
 			}
 
-			ImportSlipDAO importSlipDAO = new ImportSlipDAO();
-			DocumentDAO documentDAO = new DocumentDAO();
-
 			int slipId = importSlipDAO.createImportSlip(currentImport);
 
 			if (slipId > 0) {
@@ -135,7 +138,6 @@ public class ImportDocumentServlet extends HttpServlet {
 		if (slipIdParam != null) {
 			try {
 				int slipId = Integer.parseInt(slipIdParam);
-				ImportSlipDAO importSlipDAO = new ImportSlipDAO();
 				ImportSlip importSlip = importSlipDAO.getImportSlipById(slipId);
 
 				if (importSlip != null) {

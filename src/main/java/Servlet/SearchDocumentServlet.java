@@ -1,8 +1,10 @@
 package Servlet;
 
 import java.io.IOException;
+import java.sql.Connection;
 import java.util.List;
 
+import Dao.DAO;
 import Dao.DocumentDAO;
 import Model.Document;
 import jakarta.servlet.ServletException;
@@ -13,6 +15,13 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @WebServlet("/search-document")
 public class SearchDocumentServlet extends HttpServlet {
+	private DocumentDAO documentDAO;
+
+	@Override
+	public void init() throws ServletException {
+		Connection connection = DAO.getConnection();
+		documentDAO = new DocumentDAO(connection);
+	}
 
 	@Override
 	protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -24,7 +33,6 @@ public class SearchDocumentServlet extends HttpServlet {
 			keyword = "";
 		}
 
-		DocumentDAO documentDAO = new DocumentDAO();
 		List<Document> documents;
 
 		try {
